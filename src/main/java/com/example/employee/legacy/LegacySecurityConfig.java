@@ -1,23 +1,20 @@
 package com.example.employee.legacy;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 @Component
-@SuppressWarnings({"deprecation", "removal"})
 public class LegacySecurityConfig {
 
-	// INTENTIONALLY LEGACY: used for Java 8 to Java 17/21 modernization practice.
+	private static final Logger log = LoggerFactory.getLogger(LegacySecurityConfig.class);
+
 	@PostConstruct
 	public void installSecurityManager() {
-		try {
-			if (Boolean.getBoolean("legacy.security.manager.enabled")) {
-				// INTENTIONALLY LEGACY: used for Java 8 to Java 17/21 modernization practice.
-				// SecurityManager is deprecated/removed in newer Java versions.
-				System.setSecurityManager(new SecurityManager());
-			}
-		} catch (Throwable ex) {
-			// Keep startup safe on newer JDKs where this may warn or fail.
+		if (Boolean.getBoolean("legacy.security.manager.enabled")) {
+			log.warn("legacy.security.manager.enabled is set but the Java SecurityManager "
+				+ "was permanently disabled in JDK 24+ and is no longer available; ignoring.");
 		}
 	}
 }
