@@ -5,7 +5,7 @@ import com.example.employee.dto.LeaveRequestDto;
 import com.example.employee.service.EmployeeService;
 import com.example.employee.service.LeaveRequestService;
 import java.util.List;
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Component;
 
 @Component

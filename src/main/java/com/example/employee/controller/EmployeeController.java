@@ -4,7 +4,7 @@ import com.example.employee.dto.EmployeeRequestDto;
 import com.example.employee.entity.Employee;
 import com.example.employee.service.EmployeeService;
 import java.util.List;
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

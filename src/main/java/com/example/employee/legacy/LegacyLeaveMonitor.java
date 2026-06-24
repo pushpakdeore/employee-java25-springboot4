@@ -1,48 +1,62 @@
 package com.example.employee.legacy;
 
-import javax.annotation.PostConstruct;
-import javax.annotation.PreDestroy;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.springframework.stereotype.Component;
 
 @Component
-@SuppressWarnings({"deprecation", "removal"})
 public class LegacyLeaveMonitor {
 
+	private final Object pauseLock = new Object();
+	private final AtomicBoolean running = new AtomicBoolean(false);
+	private volatile boolean paused;
 	private Thread monitorThread;
 
-	// INTENTIONALLY LEGACY: used for Java 8 to Java 17/21 modernization practice.
 	@PostConstruct
 	public void startMonitor() {
-		monitorThread = new Thread(new Runnable() {
-			@Override
-			public void run() {
-				while (true) {
-					try {
-						Thread.sleep(15000L);
-					} catch (InterruptedException ex) {
-						Thread.currentThread().interrupt();
-						break;
-					}
-				}
-			}
-		}, "legacy-leave-monitor");
+		running.set(true);
+		monitorThread = new Thread(this::runLoop, "legacy-leave-monitor");
 		monitorThread.setDaemon(true);
 		monitorThread.start();
 	}
 
+	private void runLoop() {
+		while (running.get()) {
+			try {
+				synchronized (pauseLock) {
+					while (paused && running.get()) {
+						pauseLock.wait();
+					}
+				}
+				if (!running.get()) {
+					break;
+				}
+				Thread.sleep(15000L);
+			} catch (InterruptedException ex) {
+				Thread.currentThread().interrupt();
+				break;
+			}
+		}
+	}
+
 	public void pauseMonitor() {
-		// INTENTIONALLY LEGACY: used for Java 8 to Java 17/21 modernization practice.
-		monitorThread.suspend();
+		paused = true;
 	}
 
 	public void resumeMonitor() {
-		// INTENTIONALLY LEGACY: used for Java 8 to Java 17/21 modernization practice.
-		monitorThread.resume();
+		synchronized (pauseLock) {
+			paused = false;
+			pauseLock.notifyAll();
+		}
 	}
 
 	public void stopMonitor() {
-		// INTENTIONALLY LEGACY: used for Java 8 to Java 17/21 modernization practice.
-		monitorThread.stop();
+		running.set(false);
+		resumeMonitor();
+		if (monitorThread != null) {
+			monitorThread.interrupt();
+		}
 	}
 
 	@PreDestroy

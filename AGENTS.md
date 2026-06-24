@@ -17,6 +17,7 @@ Perform a full framework/runtime modernization of this application from Java 8 +
 
 1. Create a new branch from the current default branch.
    - Branch name format: `chore/java25-springboot4-migration`
+   - If branch name already exists, attach timestamp for uniqueness
 
 2. Analyze the current codebase and migrate everything required for :
    - Java 25
@@ -52,7 +53,7 @@ Perform a full framework/runtime modernization of this application from Java 8 +
    - Run tests.
    - Start the application successfully.
    - Verify the app boots without migration-related errors.
-   - Verify key endpoints if possible.
+   - Verify All endpoints if possible.
 
 7. If you hit migration blockers:
    - Resolve them directly if feasible.
